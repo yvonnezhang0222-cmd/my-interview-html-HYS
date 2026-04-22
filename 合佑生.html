@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合佑生｜工业客户与价值分析</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    /* 专属水印 Yvonne Zhang */
+    body::before {
+        content: "Yvonne Zhang";
+        position: fixed;
+        top: 12px;
+        right: 16px;
+        font-size: 14px;
+        color: rgba(168, 85, 247, 0.35);
+        pointer-events: none;
+        z-index: 999;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    body {
+        background: #121212;
+        color: #e0e0e0;
+        padding: 20px;
+    }
+    .container {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+    }
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .header h1 {
+        font-size: 24px;
+        color: #a855f7;
+        margin-bottom: 8px;
+    }
+    .header p {
+        color: #aaa;
+        font-size: 14px;
+    }
+
+    /* 导航 */
+    .nav {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    .nav button {
+        background: #1e1e1e;
+        border: 1px solid #333;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .nav button.active {
+        background: #a855f7;
+        border-color: #a855f7;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(168,85,247,0.25);
+    }
+    .nav button:hover {
+        border-color: #a855f7;
+        color: #a855f7;
+        transform: translateY(-2px);
+    }
+
+    /* 模块切换动画 */
+    .section {
+        display: none;
+        animation: fade 0.5s ease;
+    }
+    .section.active {
+        display: block;
+    }
+    @keyframes fade {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 卡片 */
+    .card {
+        background: #1e1e1e;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 16px;
+        border: 1px solid #2a2a2a;
+        transition: 0.3s;
+    }
+    .card:hover {
+        border-color: rgba(168,85,247,0.25);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .card h3 {
+        color: #ffd166;
+        font-size: 16px;
+        margin-bottom: 16px;
+    }
+    .label {
+        font-size: 13px;
+        color: #bbb;
+        margin: 12px 0 8px;
+    }
+    .list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .tag {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        background: #2a2a2a;
+        transition: 0.2s;
+    }
+    .tag:hover {
+        transform: scale(1.04);
+    }
+    .tag.done {
+        background: #065f46;
+        color: #d1fae5;
+    }
+    .tag.todo {
+        background: #92400e;
+        color: #fef3c7;
+    }
+
+    /* 🔥 行业痛点 & 优势 时尚交互版 */
+    .item {
+        padding: 14px 18px;
+        background: linear-gradient(90deg, #242436, #1f1f2e);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        border-left: 4px solid #a855f7;
+        transition: 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    .item::before {
+        content: '';
+        position: absolute;
+        left: 0; top:0;
+        width: 100%; height: 100%;
+        background: rgba(168,85,247,0.04);
+        opacity: 0;
+        transition: 0.3s;
+    }
+    .item:hover {
+        transform: translateX(5px);
+        border-left-width: 5px;
+    }
+    .item:hover::before {
+        opacity: 1;
+    }
+    .item.yellow {
+        border-left-color: #ffd166;
+        background: linear-gradient(90deg, #292520, #1f1f2e);
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h1>合佑生｜工业客户与价值分析</h1>
+        <p>细胞治疗 | 创新药 | CRO/CDMO | 大健康</p>
+    </div>
+
+    <div class="nav">
+        <button class="active" onclick="go(0)">客户群体</button>
+        <button onclick="go(1)">行业痛点</button>
+        <button onclick="go(2)">合佑生优势</button>
+        <button onclick="go(3)">我的能力匹配</button>
+    </div>
+
+    <!-- 1 客户群体 -->
+    <div class="section active">
+        <div class="card">
+            <h3>一、细胞治疗企业（CGT）</h3>
+            <div class="label">✅ 已合作客户</div>
+            <div class="list">
+                <span class="tag done">华润生物医药</span>
+                <span class="tag done">上海医药生物治疗</span>
+                <span class="tag done">北科药物研究院</span>
+            </div>
+            <div class="label">🔍 未覆盖·高价值</div>
+            <div class="list">
+                <span class="tag todo">复星凯特</span>
+                <span class="tag todo">药明巨诺</span>
+                <span class="tag todo">传奇生物</span>
+                <span class="tag todo">科济药业</span>
+                <span class="tag todo">驯鹿医疗</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>二、创新药 & 抗体药企业</h3>
+            <div class="label">✅ 已合作</div>
+            <div class="list">
+                <span class="tag done">华润生物医药</span>
+                <span class="tag done">上海医药</span>
+            </div>
+            <div class="label">🔍 未覆盖</div>
+            <div class="list">
+                <span class="tag todo">恒瑞医药</span>
+                <span class="tag todo">百济神州</span>
+                <span class="tag todo">信达生物</span>
+                <span class="tag todo">君实生物</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>三、CRO / CDMO</h3>
+            <div class="label">✅ 已合作</div>
+            <div class="list">
+                <span class="tag done">欧陆医药（Eurofins）</span>
+            </div>
+            <div class="label">🔍 核心目标</div>
+            <div class="list">
+                <span class="tag todo">药明康德</span>
+                <span class="tag todo">康龙化成</span>
+                <span class="tag todo">美迪西</span>
+                <span class="tag todo">昭衍新药</span>
+                <span class="tag todo">和元生物</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>四、大健康 & 生物治疗</h3>
+            <div class="label">方向：免疫细胞治疗、再生医学、精准医疗</div>
+            <div class="label">目标：细胞库、生物安全、医院转化、健康科技企业</div>
+        </div>
+    </div>
+
+    <!-- 2 行业痛点 -->
+    <div class="section">
+        <div class="card">
+            <h3>行业核心痛点</h3>
+            <div class="item">进口产品价格高、周期长、供应链不稳定</div>
+            <div class="item">细胞批次差异大，实验数据无法重复</div>
+            <div class="item">药企研发合规要求高，供应商资质门槛严格</div>
+            <div class="item">细胞+培养基+服务不配套，研发效率低</div>
+            <div class="item">国产优质供应商少，缺乏一体化解决方案</div>
+        </div>
+    </div>
+
+    <!-- 3 合佑生优势 -->
+    <div class="section">
+        <div class="card">
+            <h3>合佑生核心优势</h3>
+            <div class="item yellow">GMP级原代细胞+自研培养基+评价服务一体化</div>
+            <div class="item yellow">免疫细胞（PBMC/NK/T）品质国内领先</div>
+            <div class="item yellow">国产替代：交付快、性价比高、响应迅速</div>
+            <div class="item yellow">资质齐全（ISO/GMP），满足药企申报要求</div>
+            <div class="item yellow">上海+无锡双中心，贴近核心客户</div>
+        </div>
+    </div>
+
+    <!-- 4 我的能力匹配 -->
+    <div class="section">
+        <div class="card">
+            <h3>我的能力 → 销售价值匹配</h3>
+            <div class="item">1. 市场经验 → 懂客户心理，更善于从客户痛点切入沟通</div>
+            <div class="item">2. 线下沟通经验 → 可面对面深度交流，精准挖掘真实需求</div>
+            <div class="item">3. 市场推广思维 → 能做方案、做价值传递，把专业语言转化为客户易懂的优势</div>
+            <div class="item">4. 客户画像能力 → 可对客户分级分类，精准匹配不同客户的核心需求</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const btns = document.querySelectorAll('.nav button')
+    const sections = document.querySelectorAll('.section')
+    function go(index) {
+        btns.forEach((b,i) => b.classList.toggle('active', i===index))
+        sections.forEach((s,i) => s.classList.toggle('active', i===index))
+    }
+</script>
+</body>
+</html>
