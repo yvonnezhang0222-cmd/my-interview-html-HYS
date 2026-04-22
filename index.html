@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人面试作品 - Yvonne Zhang</title>
+    <style>
+/* 交互架构图通用样式 */
+.diagram-wrapper { 
+    display: none; 
+    margin-top: 15px; 
+    background: rgba(123, 97, 255, 0.05); 
+    border: 1px dashed #7B61FF; 
+    padding: 20px; 
+    border-radius: 8px; 
+    overflow-x: auto;
+}
+.arch-toggle { 
+    cursor: pointer; 
+    color: #7B61FF; 
+    padding: 12px 0; 
+    font-weight: bold; 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 8px;
+    transition: 0.3s;
+    text-decoration: underline;
+}
+.arch-toggle:hover { 
+    color: #165DFF; 
+    opacity: 0.8; 
+}
+/* AI看板样式 */
+.ai-stat-card {
+    background: rgba(255,255,255,0.05); 
+    padding: 20px; 
+    border-radius: 12px; 
+    border: 1px solid rgba(123, 97, 255, 0.3); 
+    flex: 1;
+    transition: 0.3s;
+}
+.ai-stat-card:hover {
+    border-color: #7B61FF;
+    background: rgba(123, 97, 255, 0.1);
+}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", "Microsoft YaHei", sans-serif;
+        }
+        /* 紫色系商务时尚配色 */
+        :root {
+            --primary: #7B61FF;
+            --primary-gradient: linear-gradient(90deg, #7B61FF, #165DFF);
+            --secondary: #0FC6C2;
+            --purple-light: #E9E5FF;
+            --purple-dark: #5A45D4;
+            --dark: #1D2129;
+            --light: #F2F3F5;
+            --gray: #86909C;
+        }
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+        /* 鼠标跟随光点交互 */
+        .mouse-follower {
+            position: fixed;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, var(--primary), var(--purple-light));
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.2;
+            z-index: -1;
+            pointer-events: none;
+            transition: all 0.2s ease-out;
+        }
+        /* 滚动进度条 */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            z-index: 9999;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        /* 滚动动画基础样式 */
+        .animate-section {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease, opacity 1s ease;
+        }
+        .animate-section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* 顶部导航栏 - 高亮联动交互 */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(29, 33, 41, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            border-bottom: 1px solid rgba(123, 97, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .nav.scroll {
+            padding: 0.8rem 5%;
+            background: rgba(29, 33, 41, 0.95);
+            border-bottom: 1px solid rgba(123, 97, 255, 0.2);
+        }
+        .nav .name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav .name:hover {
+            transform: scale(1.05);
+        }
+        .nav .name span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: flash 3s infinite alternate;
+        }
+        .nav .tag {
+            font-size: 0.9rem;
+            color: var(--purple-light);
+            background: rgba(123, 97, 255, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        .nav .tag:hover {
+            background: rgba(123, 97, 255, 0.2);
+            color: var(--light);
+        }
+        /* 导航菜单（页间快速切换+高亮） */
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+        }
+        .nav-menu a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-menu a::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: width 0.3s ease;
+        }
+        .nav-menu a:hover, .nav-menu a.active {
+            color: var(--primary);
+        }
+        .nav-menu a:hover::after, .nav-menu a.active::after {
+            width: 100%;
+        }
+        /* hero区域 - 动态背景+文字动画 */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 5%;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), #165DFF);
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.25;
+            z-index: -1;
+            animation: gradientMove 15s infinite linear;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle, var(--purple-light) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            opacity: 0.1;
+            animation: particleMove 20s infinite linear;
+        }
+        .hero-content {
+            max-width: 800px;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: heroFade 1s ease forwards 0.3s;
+        }
+        .hero-content .job {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+            animation: jobSlide 1s ease forwards 0.6s;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .hero-content h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+        .hero-content h1 span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-content .intro {
+            font-size: 1.1rem;
+            color: var(--gray);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            animation: introFade 1s ease forwards 0.9s;
+            opacity: 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: btnPop 1s ease forwards 1.2s;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.5s ease;
+        }
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(123, 97, 255, 0.4);
+        }
+        .btn:hover::before {
+            left: 100%;
+        }
+        /* 核心模块通用样式 */
+        .section {
+            padding: 8rem 5%;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+        .section::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+        .section.active::before {
+            opacity: 1;
+            top: 0;
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+        .section-title h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.5s ease;
+        }
+        .section.active .section-title h2 {
+            transform: scale(1.05);
+        }
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            animation: linePulse 3s infinite alternate;
+        }
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .card {
+            background: rgba(38, 43, 51, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(123, 97, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.6s ease;
+            cursor: pointer;
+        }
+        .card.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(123, 97, 255, 0.15));
+            transition: all 0.5s ease;
+        }
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 12px 30px rgba(123, 97, 255, 0.2);
+        }
+        .card:hover::before {
+            left: 100%;
+        }
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(123, 97, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .card:hover .card-icon {
+            background: var(--primary-gradient);
+            color: white;
+            transform: rotate(15deg);
+        }
+        .card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+            transition: all 0.3s ease;
+        }
+        .card:hover h3 {
+            color: var(--purple-light);
+        }
+        .card p {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        /* 卡片展开/收起交互 */
+        .card-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            color: var(--purple-light);
+            border-top: 1px solid rgba(123, 97, 255, 0.1);
+            padding-top: 0;
+            margin-top: 1rem;
+        }
+        .card.active-detail .card-detail {
+            max-height: 600px;
+            padding-top: 1rem;
+        }
+        .card-toggle {
+            display: inline-block;
+            color: var(--primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .card-toggle:hover {
+            color: var(--purple-light);
+        }
+        /* 个人优势模块 - 紫色系强化 */
+        .advantage-card .card-icon {
+            background: rgba(15, 198, 194, 0.1);
+            color: var(--secondary);
+        }
+        .advantage-card:hover .card-icon {
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            color: white;
+        }
+        /* 个人履历模块 - 时间线交互升级 */
+        .resume {
+            padding: 8rem 5%;
+        }
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            transition: height 1s ease;
+        }
+        .timeline-item {
+            margin-bottom: 3rem;
+            position: relative;
+            display: flex;
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+        .timeline-item.active {
+            opacity: 1;
+        }
+        .timeline-item:nth-child(odd) {
+            transform: translateX(-50px);
+        }
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+            transform: translateX(50px);
+        }
+        .timeline-item.active:nth-child(odd),
+        .timeline-item.active:nth-child(even) {
+            transform: translateX(0);
+        }
+        .timeline-content {
+            width: 45%;
+            background: rgba(38, 43, 51, 0.5);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(123, 97, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .timeline-content::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            left: 0;
+            transition: all 0.5s ease;
+        }
+        .timeline-item:hover .timeline-content {
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(123, 97, 255, 0.15);
+            transform: translateY(-5px);
+        }
+        .timeline-item:hover .timeline-content::before {
+            width: 8px;
+            background: var(--primary-gradient);
+        }
+        .timeline-dot {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 3px solid var(--dark);
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover .timeline-dot {
+            transform: translateX(-50%) scale(1.3);
+            box-shadow: 0 0 15px rgba(123, 97, 255, 0.5);
+        }
+        .timeline-date {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .timeline-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+        }
+        .timeline-content p {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+        /* 面试关键词小字提醒 */
+        .resume-key {
+            font-size: 0.75rem;
+            color: var(--purple-light);
+            margin-top: 0.5rem;
+            line-height: 1.4;
+            opacity: 0.8;
+        }
+
+        /* ====================== 营销案例模块（优化布局+删除冗余标题） ====================== */
+        .marketing-case {
+            padding: 8rem 5%; /* 统一模块内边距 */
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease, opacity 1s ease;
+        }
+        .marketing-case.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .marketing-case::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+        .marketing-case.active::before {
+            opacity: 1;
+            top: 0;
+        }
+        /* 营销案例大标题（保留，作为核心标题） */
+        .marketing-main-title {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #7B61FF, #165DFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+        .marketing-main-title::after {
+            content: "";
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #7B61FF, #165DFF);
+            border-radius: 2px;
+            margin: 10px auto 0;
+            animation: linePulse 3s infinite alternate;
+        }
+        /* 案例切换导航栏（优化间距，适配单页） */
+        .case-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid rgba(123, 97, 255, 0.2);
+        }
+        .case-tab {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+        }
+        .case-tab.active {
+            color: var(--primary);
+        }
+        .case-tab.active::after {
+            content: "";
+            position: absolute;
+            bottom: -0.8rem;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #7B61FF, #165DFF);
+        }
+        .case-tab:hover {
+            color: var(--primary);
+        }
+        /* 案例内容容器（核心优化：适配单页显示） */
+        .case-content-wrapper {
+            max-width: 1300px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        .case-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .case-content.active {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2.5rem;
+            min-height: auto;
+            position: relative;
+            align-items: center;
+        }
+        /* 左侧区域（优化间距） */
+        .case-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-left: 1rem;
+        }
+        .competency-tag {
+            font-size: 0.95rem;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+        }
+        .case-main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--purple-light);
+            margin-bottom: 1.5rem;
+        }
+        .case-subtitle {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--light);
+            opacity: 0.9;
+        }
+        /* 右侧区域（优化内边距） */
+        .case-right {
+            background: rgba(38, 43, 51, 0.6);
+            border-radius: 8px 0 0 8px;
+            padding: 2rem;
+            position: relative;
+        }
+        .case-right::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(90deg, #7B61FF, #165DFF);
+            border-radius: 2px;
+        }
+        /* 右侧内容模块（优化间距） */
+        .case-block {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(123, 97, 255, 0.15);
+        }
+        .case-block:last-child {
+            border-bottom: none;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0;
+        }
+        /* 高亮标签 */
+        .block-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.7rem;
+            letter-spacing: 1px;
+        }
+        .block-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--light);
+            margin-bottom: 1rem;
+        }
+        .block-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--light);
+            opacity: 0.85;
+        }
+        /* 底部数据栏（优化间距） */
+        .case-data-row {
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+        .data-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .data-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .data-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        /* 淡入动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* ====================== 营销案例模块结束 ====================== */
+
+        /* 联系方式模块 - 交互优化 */
+        .contact {
+            padding: 8rem 5%;
+            background: linear-gradient(180deg, rgba(38, 43, 51, 0.3), rgba(90, 69, 212, 0.05));
+        }
+        .contact-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(123, 97, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+        .contact-item:hover {
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+        .contact-item:hover::before {
+            transform: translateX(0);
+        }
+        .contact-item i {
+            font-size: 1.2rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        .contact-item:hover i {
+            transform: rotate(30deg);
+            color: var(--purple-light);
+        }
+        /* 底部版权 */
+        .footer {
+            padding: 2rem 5%;
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(123, 97, 255, 0.1);
+            transition: all 0.5s ease;
+        }
+        .footer:hover p {
+            color: var(--purple-light);
+            transform: scale(1.05);
+        }
+        /* 动画效果 */
+        @keyframes flash {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        @keyframes gradientMove {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes particleMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        @keyframes heroFade {
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes jobSlide {
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes introFade {
+            100% { opacity: 1; }
+        }
+        @keyframes btnPop {
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes linePulse {
+            0% { width: 80px; }
+            100% { width: 120px; }
+        }
+        /* 响应式适配 */
+        @media (max-width: 992px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            .nav-menu {
+                gap: 1.2rem;
+            }
+            .timeline::before {
+                left: 30px;
+            }
+            .timeline-item {
+                flex-direction: column;
+            }
+            .timeline-item:nth-child(odd),
+            .timeline-item.active:nth-child(even) {
+                transform: translateX(0);
+            }
+            .timeline-content {
+                width: 100%;
+                margin-left: 60px;
+            }
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-left: 60px;
+            }
+            .timeline-dot {
+                left: 30px;
+            }
+            .case-content.active {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .case-left {
+                padding-left: 0;
+                margin-bottom: 2rem;
+                text-align: center;
+            }
+            .case-right {
+                border-radius: 8px;
+            }
+            .case-right::after {
+                width: 100%;
+                height: 4px;
+                top: 0;
+                left: 0;
+                right: auto;
+                bottom: auto;
+            }
+        }
+        @media (max-width: 576px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            .section-title h2, .marketing-main-title {
+                font-size: 1.8rem;
+            }
+            .contact-info {
+                gap: 1.5rem;
+            }
+            .nav-menu {
+                display: none;
+            }
+            .mouse-follower {
+                width: 80px;
+                height: 80px;
+                filter: blur(40px);
+            }
+            .case-main-title {
+                font-size: 2rem;
+            }
+            .case-data-row {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+</script>
+
+<script>
+    function toggleDiagram(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.style.display === 'block') {
+            el.style.display = 'none';
+        } else {
+            el.style.display = 'block';
+            if (window.mermaid) mermaid.init(undefined, el.querySelectorAll('.mermaid'));
+        }
+    }
+</script>
+
+<script>
+    // 这个函数仅供第四部分（AI LAB）使用，与 Case 2 互不干扰
+    function renderAILabLocally(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+
+        if (el.style.display === 'block') {
+            el.style.display = 'none';
+        } else {
+            el.style.display = 'block';
+            
+            // 独立渲染逻辑，精准针对第四部分的 ID
+            if (window.mermaid) {
+                const container = el.querySelector('.mermaid');
+                if (container) {
+                    container.removeAttribute('data-processed'); // 清除旧渲染记录
+                    mermaid.init(undefined, container); // 强制局部刷新
+                }
+            }
+        }
+    }
+</script>
+
+</head>
+<body>
+    <!-- 滚动进度条 -->
+    <div class="scroll-progress"></div>
+    <!-- 鼠标跟随光点 -->
+    <div class="mouse-follower"></div>
+    <!-- 导航栏（仅保留一个，修复重复问题） -->
+    <nav class="nav">
+        <div class="name" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+            <span>✦</span> Yvonne Zhang
+        </div>
+        <div class="nav-menu">
+            <a href="#advantage" class="nav-link">核心优势</a>
+            <a href="#resume" class="nav-link">个人履历</a>
+            <a href="#marketing" class="nav-link">案例展示</a>
+            <a href="#contact" class="nav-link">联系方式</a>
+        </div>
+        <div class="tag">求职意向：市场营销/策划</div>
+    </nav>
+
+    <!-- 开场区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="job">7年生物行业市场营销专家 | 专注团队管理·数字化转型·品牌增长</div>
+            <h1>用专业沉淀实力，用<span>策略</span>驱动增长</h1>
+            <p class="intro">Bonjour！Je m´appelle Yvonne Zhang，拥有7年生物行业市场营销经验，擅长SOP搭建与管理、营销数字化转型、品牌公关与信任重建，始终以结果为导向，通过全链路策略实现业务规模化增长，以下是我的核心优势与过往案例展示，期待与您深入沟通。</p>
+            <a href="#advantage" class="btn">查看我的优势</a>
+        </div>
+    </section>
+
+    <!-- 个人核心优势模块 -->
+    <section class="section animate-section" id="advantage">
+        <div class="section-title">
+            <h2>个人核心优势</h2>
+        </div>
+        <div class="card-container">
+            <!-- 优势1：体系化运营统筹能力 -->
+            <div class="card advantage-card" onclick="this.classList.toggle('active-detail')">
+                <div class="card-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <h3>体系化运营统筹能力</h3>
+                <p>通过搭建底层的标准化体系保证产出的稳定性，从而实现管理幅度的跨越和团队效能的倍增。</p>  
+            </div>
+            <!-- 优势2：数字化链路增长思维 -->
+            <div class="card advantage-card" onclick="this.classList.toggle('active-detail')">
+                <div class="card-icon">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <h3>数字化链路增长思维</h3>
+                <p>通过数字化手段（自动化工具、CRM 闭环）去除冗余人力，实现业务规模化的低成本增长。</p>
+            </div>
+            <!-- 优势3：战略性价值重塑能力 -->
+            <div class="card advantage-card" onclick="this.classList.toggle('active-detail')">
+                <div class="card-icon">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <h3>战略性价值重塑能力</h3>
+                <p>在面对品牌危机或市场同质化竞争时，及时洞察市场动向，通过精准的“技术溢价”策略重获市场ToM。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 个人履历模块 -->
+    <section class="resume animate-section" id="resume">
+        <div class="section-title">
+            <h2>个人履历</h2>
+        </div>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2024.10 - 2025.08</div>
+                    <h3>上海乐备实生物 | 市场专员</h3>
+                    <p>统筹年度展会全流程，搭建新媒体运营团队与标准化SOP，主导智能化营销工具开发落地，运营全媒体矩阵搭建私域增长闭环。</p>
+                    <div class="resume-key">关键词：展会统筹·团队搭建·SOP标准化·智能工具·私域运营·效率提效40%</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2021.03 - 2024.10</div>
+                    <h3>上海阿瑞斯生命科技 | 市场专员</h3>
+                    <p>打造企业专家IP，搭建品牌全媒体矩阵，联动技术部门开发营销工具，策划学术活动，实现私域流量3年增长8倍。</p>
+                    <div class="resume-key">关键词：品牌IP·私域裂变·异业协同·学术活动·流量增长·数字化营销</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <div class="timeline-date">2018.04 - 2021.03</div>
+                    <h3>上海优宁维生物 | 技术支持</h3>
+                    <p>负责华北区域客户技术解决方案，运营官方公众号，制作产品宣传物料，夯实生物行业技术+市场复合能力。</p>
+                    <div class="resume-key">关键词：技术服务·客户解决方案·公众号运营·物料制作·复合背景</div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 营销案例模块 -->
+    <section class="marketing-case" id="marketing">
+        <h2 class="marketing-main-title">营销案例</h2>
+        <!-- 案例切换导航栏 -->
+        <div class="case-tabs">
+            <div class="case-tab active" data-tab="1">MANAGEMENT</div>
+            <div class="case-tab" data-tab="2">DIGITALIZATION</div>
+            <div class="case-tab" data-tab="3">BRANDING</div>
+        </div>
+        <div class="case-content-wrapper">
+            <!-- 案例1：MANAGEMENT -->
+            <div class="case-content active" id="case1">
+                <div class="case-left">
+                    <div class="competency-tag">COMPETENCY 01</div>
+                    <h2 class="case-main-title">组织进化与<br>管理效能</h2>
+                    <p class="case-subtitle">从“执行者”向“体系构建者”的跨越，通过标准化SOP实现管理杠杆效应。</p>
+                </div>
+                <div class="case-right">
+                    <div class="case-block">
+                        <div class="block-label">STRATEGY / 体系建设 ——</div>
+                        <h3 class="block-title">标准化 SOP 沉淀</h3>
+                        <p class="block-text">将实战经验固化为选题模型、更新频率规范与内容质量红线。使新人一周内快速上手，确保了产出的稳定性与可复制性。</p>
+                    </div>
+                    <div class="case-block">
+                        <div class="block-label">OPERATION / 目标管理 ——</div>
+                        <h3 class="block-title">数据驱动的宏观调控</h3>
+                        <p class="block-text">放弃微观修改稿件，转而构建数据复盘机制。聚焦转化率与线索成本，实现由日常执行向年度策略规划的职能抽离。</p>
+                    </div>
+                    <div class="case-data-row">
+                        <div class="data-item">
+                            <div class="data-value">1+1 > 2</div>
+                            <div class="data-label">管理幅度优化</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">100%</div>
+                            <div class="data-label">标准化覆盖</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+<div class="case-content active" id="case2" style="margin-bottom: 40px;">
+    <div class="case-left">
+        <div class="competency-tag">COMPETENCY 02</div>
+        <h2 class="case-main-title">数字化转型与<br>链路重塑</h2>
+        <p class="case-subtitle">将碎片化“专家经验”算法化，打通从获客到下单的无人值守闭环。</p>
+    </div>
+    <div class="case-right">
+        <div class="case-block">
+            <div class="block-label">INNOVATION / 逻辑抽象 ——</div>
+            <h3 class="block-title">智能方案配置工具</h3>
+            <p class="block-text">将高度依赖人力的非标方案拆解为“标准算法模型”。实现需求输入、方案生成到一键下单的自动化链路。</p>
+            <div class="arch-toggle" onclick="toggleDiagram('diagram_logic')" style="cursor:pointer; color:#7B61FF; font-weight:bold; margin-top:15px; text-decoration:underline;">
+                <i class="fa-solid fa-diagram-project"></i> <span>点击查看：智能化配置逻辑架构图</span>
+            </div>
+            <div id="diagram_logic" class="diagram-wrapper" style="display:none; margin:15px 0; border:1px solid #7B61FF; padding:15px; border-radius:8px; background:rgba(123,97,255,0.05);">
+             <pre class="mermaid">
+sequenceDiagram
+    participant U as 用户(科研人员/销售)
+    participant L as CytoLogic 逻辑层
+    participant D as 荧光/抗体数据库
+    participant F as 最终方案 (PDF/Excel)
+
+    Note over U, F: 【第一步：输入需求】
+    U->>L: 录入待检测 Marker
+    U->>L: 选择仪器配置
+
+    Note over U, F: 【第二步：冲突检测与匹配】
+    L->>D: 检索发射波长
+    D-->>L: 返回重叠数据
+    Note right of L: 逻辑避让(冲突检测)
+    L->>D: 匹配抗体克隆号
+
+    Note over U, F: 【第三步：优化与生成】
+    Note right of L: 算法推荐(亮度/互补原则)
+    L->>F: 自动生成完整实验方案
+    F-->>U: 获取专业配伍报告
+</pre>
+            </div>
+        </div>
+  <div class="case-block">
+                        <div class="block-label">IMPACT / 组织变革 ——</div>
+                        <h3 class="block-title">跨部门统筹与赋能</h3>
+                        <p class="block-text">协调技术与产品端，建立SOP推动销售团队作业模式转型。将工具使用率从0%提升至88%，实现业务规模化增长。</p>
+                    </div>
+        <div class="case-data-row" style="display:flex; gap:30px; margin-top:20px;">
+            <div class="data-item"><div class="data-value" style="font-size:1.5em; font-weight:bold; color:#7B61FF;">+30%</div><div class="data-label">方案输出效率</div></div>
+            <div class="data-item"><div class="data-value" style="font-size:1.5em; font-weight:bold; color:#7B61FF;">88%</div><div class="data-label">工具覆盖率</div></div>
+        </div>
+    </div>
+</div>
+         
+   <!-- 案例3：BRANDING -->
+            <div class="case-content" id="case3">
+                <div class="case-left">
+                    <div class="competency-tag">COMPETENCY 03</div>
+                    <h2 class="case-main-title">品牌信誉重构与<br>深度营销</h2>
+                    <p class="case-subtitle">在品牌危机中寻找转机，通过“场景透明化”与“技术型KOL”重建信任护城河。</p>
+                </div>
+                <div class="case-right">
+                    <div class="case-block">
+                        <div class="block-label">ACTION / 信任重建 ——</div>
+                        <h3 class="block-title">从单向推销到透明实操</h3>
+                        <p class="block-text">策划“实验室开放日”，将黑盒化的产品效果转化为可视化现场实操。通过场景化透明体验，在危机后迅速挽回市场份额。</p>
+                    </div>
+                    <div class="case-block">
+                        <div class="block-label">BRANDING / IP 矩阵 ——</div>
+                        <h3 class="block-title">技术型 KOL 背书体系</h3>
+                        <p class="block-text">挖掘资深工程师打造专业形象，通过内容矩阵进行体系化输出。实现品牌从“代理商”向“技术专家型服务商”的战略转型。</p>
+                    </div>
+                    <div class="case-data-row">
+                        <div class="data-item">
+                            <div class="data-value">TOP 1</div>
+                            <div class="data-label">首选意识(Mind)</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-value">数倍</div>
+                            <div class="data-label">私域流量增长</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section class="marketing-case active" id="ai-lab-section" style="margin-top: 80px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); opacity: 1 !important; visibility: visible !important; display: block !important;">
+    
+    <div class="section-title" style="opacity: 1 !important; visibility: visible !important;">
+        <h2 style="text-align: center; color: #7B61FF; margin-bottom: 50px;">AI Strategy & Data Lab</h2>
+    </div>
+
+    <div class="case-content active" id="ai-lab" style="display: flex !important; justify-content: space-between; gap: 40px; width: 100%; color: #ffffff !important; opacity: 1 !important; visibility: visible !important;">
+
+        <div class="case-left" style="flex: 1;">
+            <div class="competency-tag" style="color: #7B61FF; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">STRATEGY 04</div>
+            <h2 class="case-main-title" style="font-size: 2.2em; margin-bottom: 15px; color: #ffffff; line-height: 1.3;">AI 驱动营销<br>自动化提纯链路</h2>
+            <p class="case-subtitle" style="font-size: 1.1em; color: rgba(255,255,255,0.8); line-height: 1.6;">利用 AI 解决公域获客“噪音大、转化难”痛点，构建从社交媒体到 CRM 系统的高质量线索闭环。</p>
+
+            <div class="case-data-row" style="margin-top: 40px; display: flex; gap: 40px;">
+                <div class="data-item">
+                    <div class="data-value" style="font-size: 2.5em; font-weight: bold; color: #7B61FF; line-height: 1;">11.7w+</div>
+                    <div class="data-label" style="color: rgba(255,255,255,0.6); margin-top: 8px; font-size: 0.9em;">B站累计播放</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" style="font-size: 2.5em; font-weight: bold; color: #165DFF; line-height: 1;">1.2w+</div>
+                    <div class="data-label" style="color: rgba(255,255,255,0.6); margin-top: 8px; font-size: 0.9em;">公众号深度阅读</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="case-right" style="flex: 1.2;">
+            <div class="case-block" style="background: rgba(255,255,255,0.03); padding: 30px; border-radius: 16px; border: 1px solid rgba(123, 97, 255, 0.2);">
+                <div class="block-label" style="letter-spacing: 2px; color: #7B61FF; font-size: 0.85em; margin-bottom: 15px; font-weight: 600;">SOLUTIONS / 业务流转 ——</div>
+                <h3 class="block-title" style="font-size: 1.5em; margin-bottom: 15px; color: #ffffff;">智能线索提纯与转化系统</h3>
+                <p class="block-text" style="font-size: 1em; line-height: 1.7; color: rgba(255,255,255,0.7);">将碎片化的公域评论与私信，通过 LLM 语义识别进行“脱水”处理，仅保留高意向潜客进入销售管线，极大地降低人力筛选成本。</p>
+
+                <div class="arch-toggle" onclick="toggleDiagram('diagram_ai_flow')" style="cursor:pointer; color:#7B61FF; font-weight:bold; margin-top:25px; display:flex; align-items:center; gap:8px; text-decoration:underline;">
+                    <i class="fa-solid fa-filter"></i> <span>点击展开：AI 提纯转化逻辑架构 (业务视窗)</span>
+                </div>
+
+<button onclick="renderAILabLocally('ai_lab_container')">
+    点击展开：AI 提纯转化逻辑架构
+</button>
+
+<div id="ai_lab_container" style="display:none; margin-top:20px; background:#1a1d23; padding:20px; border-radius:12px; border:1px dashed #7B61FF;">
+    <pre class="mermaid">
+flowchart TD
+    A[公域流量: B站/公众号] --> B[全渠道内容分发]
+    B --> C{AI 语义识别}
+    C -- 噪音 --> D[自动静默过滤]
+    C -- 技术咨询 --> E[意向等级评分]
+    E --> F[AI 自动生成需求摘要]
+    F --> G[市场人员一键复核]
+    G --> H[生成高质量 SQL 线索]
+    H --> I[CRM 系统落库]
+    I --> J[销售个性化跟进]
+
+    %% 样式美化，确保与你的深色主题匹配
+    style C fill:#7B61FF,stroke:#fff,color:#fff
+    style G fill:#165DFF,stroke:#fff,color:#fff
+    style I fill:#00a386,stroke:#fff,color:#fff
+    </pre>
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- 联系方式模块 -->
+    <section class="contact animate-section" id="contact">
+        <div class="section-title">
+            <h2>联系方式</h2>
+        </div>
+        <div class="contact-container">
+            <p class="intro">感谢您的观看，若您对我的案例和能力感兴趣，欢迎通过以下方式联系我！</p>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>联系电话：18343089766</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>电子邮箱：1182412637@qq.com</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fa-solid fa-weixin"></i>
+                    <span>微信号：Unicorn_Aha</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部版权 -->
+    <footer class="footer">
+        <p>© 2026 Yvonne Zhang | 个人面试作品 | 专注生物行业市场营销</p>
+    </footer>
+
+    <script>
+
+        // 1. 鼠标跟随效果
+        const follower = document.querySelector('.mouse-follower');
+        document.addEventListener('mousemove', (e) => {
+            follower.style.left = `${e.clientX - 60}px`;
+            follower.style.top = `${e.clientY - 60}px`;
+        });
+
+        // 2. 滚动进度条
+        const progressBar = document.querySelector('.scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = (scrollTop / scrollHeight) * 100;
+            progressBar.style.width = `${progress}%`;
+        });
+
+        // 3. 导航栏滚动交互
+        const nav = document.querySelector('.nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scroll');
+            } else {
+                nav.classList.remove('scroll');
+            }
+        });
+
+        // 4. 导航高亮联动
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('section');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // 5. 滚动渐入动画
+        const animateSections = document.querySelectorAll('.animate-section, .marketing-case');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // 卡片动画
+                    const cards = entry.target.querySelectorAll('.card');
+                    cards.forEach((card, index) => {
+                        setTimeout(() => {
+                            card.classList.add('active');
+                        }, 100 * index);
+                    });
+                    // 时间线动画
+                    const timelineItems = entry.target.querySelectorAll('.timeline-item');
+                    timelineItems.forEach((item, index) => {
+                        setTimeout(() => {
+                            item.classList.add('active');
+                        }, 200 * index);
+                    });
+                }
+            });
+        }, { threshold: 0.15 });
+        
+        animateSections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // 6. 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 7. 案例标签切换逻辑
+        const caseTabs = document.querySelectorAll('.case-tab');
+        const caseContents = document.querySelectorAll('.case-content');
+
+        caseTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 移除所有active类
+                caseTabs.forEach(t => t.classList.remove('active'));
+                caseContents.forEach(c => c.classList.remove('active'));
+                
+                // 添加当前active类
+                tab.classList.add('active');
+                const tabNum = tab.getAttribute('data-tab');
+                document.getElementById(`case${tabNum}`).classList.add('active');
+            });
+        });
+
+        // 页面加载触发一次滚动
+        window.dispatchEvent(new Event('scroll'));
+    </script>
+</body>
+</html>
